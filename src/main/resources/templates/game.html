@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${nivel != null} ? |Desmadre Multiversal - ${nivel.title}| : 'Desmadre Multiversal'">Desmadre Multiversal</title>
+    <link rel="stylesheet" th:href="@{/static/css/styles.css}">
+</head>
+<body>
+    <div style="display: flex; flex-direction: column; gap: 20px; align-items: center;">
+        
+        <div style="background: white; padding: 15px; border-radius: 15px; width: 450px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.3);">
+            <h1 style="color: #243b55; font-size: 24px; margin: 0;">Desmadre Multiversal</h1>
+        </div>
+
+        <th:block th:if="${nivel != null}">
+            <div id="login-form" style="width: 450px; text-align: center; margin-top: 0;">
+                <h2 id="level-title" style="margin-bottom: 2px; font-size: 18px; color: #555; font-weight: bold;">
+                    <span th:text="${nivel.title}"></span>
+                </h2>
+                <p style="font-size: 13px; color: #888; margin-bottom: 10px;">
+                    Nivel <span th:text="${nivel.levelNumber}"></span> de <span th:text="${total}"></span>
+                    · <span class="difficulty-badge"
+                            th:classappend="${'difficulty-' + #strings.toLowerCase(partida.difficulty.name())}"
+                            th:text="${partida.difficulty.label}">Normal</span>
+                </p>
+                
+                <div style="margin: 10px 0; background: #f0f0f0; border-radius: 8px; padding: 10px;">
+                    <th:block th:if="${nivel.imageFilename != null and !nivel.imageFilename.isEmpty() and nivel.imageFilename != 'default.png'}">
+                        <img id="character-image"
+                             th:src="@{|/static/imagenes/fondo_login/levels/nivel_${nivel.levelNumber}.png|}"
+                             alt="Imagen del nivel"
+                             style="max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 5px;">
+                    </th:block>
+                    <th:block th:unless="${nivel.imageFilename != null and !nivel.imageFilename.isEmpty() and nivel.imageFilename != 'default.png'}">
+                        <img id="character-image"
+                             th:src="@{/static/imagenes/fondo_login/fondo_login.png}"
+                             alt="Imagen del nivel"
+                             style="max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 5px;">
+                    </th:block>
+                </div>
+
+                <p id="hint-text" th:if="${partida.difficulty.showHint}" style="font-size: 16px; color: #333; margin-bottom: 5px;">
+                    <strong>Pista:</strong> <span th:text="${nivel.hint}"></span>
+                </p>
+                <p id="hint-text" th:unless="${partida.difficulty.showHint}" style="font-size: 15px; color: #888; font-style: italic; margin-bottom: 5px;">
+                    Modo difícil: sin pista, solo la imagen.
+                </p>
+                <p id="pattern-text" th:if="${patron != null}" class="word-pattern" th:text="${patron}"></p>
+
+                <p style="font-size: 15px; color: #333; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    Intentos restantes: 
+                    <span id="lives-count" style="background-color: #d9534f; color: white; padding: 4px 10px; border-radius: 12px; font-size: 14px; font-weight: bold; display: inline-block; line-height: 1;" th:text="${partida.attemptsLeft}">3</span>
+                </p>
+
+                <input type="text" id="answer-input" placeholder="Ingresa la palabra secreta" autocomplete="off">
+                
+                <button type="button" id="btn-submit">Continuar</button>
+
+                <div style="text-align: center; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 15px;">
+                    <a href="#" id="btn-logout" style="color: #d9534f; text-decoration: none; font-size: 14px; font-weight: bold;">Cerrar Sesión</a>
+                </div>
+            </div>
+
+            <span id="nivel-actual" 
+                  th:data-nivel="${nivel.levelNumber}" 
+                  th:data-total="${total}" 
+                  style="display:none;">
+            </span>
+
+        </th:block>
+
+        <th:block th:if="${nivel == null and welcome != null}">
+            <div id="login-form" style="width: 450px; text-align: center; margin-top: 0;">
+                <h2 style="color: #243b55; font-size: 20px; margin-bottom: 0;">¡Bienvenido, <span th:text="${currentUser.name}"></span>!</h2>
+
+                <!-- Partida en curso: puede continuarla con la misma dificultad -->
+                <div th:if="${partida != null}" class="game-in-progress">
+                    <p>
+                        Tienes una partida en curso:
+                        <strong>Nivel <span th:text="${partida.currentLevel}"></span></strong>
+                        en dificultad <strong th:text="${partida.difficulty.label}"></strong>.
+                    </p>
+                    <a id="btn-continue" class="button-link"
+                       th:href="@{/game/{n}(n=${partida.currentLevel})}">Continuar partida</a>
+                </div>
+
+                <p style="color: #666; margin: 0;"
+                   th:text="${partida != null} ? 'O empieza una partida nueva eligiendo la dificultad:' : 'Elige la dificultad para comenzar. No podrás cambiarla hasta que termine la partida.'">
+                </p>
+
+                <div class="difficulty-options" role="radiogroup" aria-label="Dificultad">
+                    <label class="difficulty-option" th:each="d : ${difficulties}"
+                           th:classappend="${'difficulty-' + #strings.toLowerCase(d.name())}">
+                        <input type="radio" name="difficulty"
+                               th:value="${d.name()}"
+                               th:checked="${partida != null} ? ${d == partida.difficulty} : ${d.name() == 'NORMAL'}">
+                        <span class="difficulty-name" th:text="${d.label}">Normal</span>
+                        <span class="difficulty-desc" th:text="${d.description}">3 intentos por nivel · con pista</span>
+                    </label>
+                </div>
+
+                <button type="button" id="btn-start"
+                        th:data-en-curso="${partida != null}"
+                        th:text="${partida != null} ? 'Nueva partida' : 'Iniciar Partida'"
+                        style="background: #2e7d32; font-size: 18px;">Iniciar Partida</button>
+                
+                <div style="text-align: center; margin-top: 0; border-top: 1px solid #ddd; padding-top: 15px;">
+                    <a href="#" id="btn-logout" style="color: #d9534f; text-decoration: none; font-size: 14px; font-weight: bold;">Cerrar Sesión</a>
+                </div>
+            </div>
+
+        </th:block>
+
+        <th:block th:if="${nivel == null and welcome == null}">
+            <div id="login-form" style="width: 450px; text-align: center; gap: 15px; margin-top: 0;">
+                <h2 style="color: #243b55; font-size: 20px; margin: 0;">Sin niveles</h2>
+                <p style="color: #666;">El administrador aún no ha configurado ningún nivel.</p>
+                <button type="button" onclick="window.location.href='/'" style="background: #243b55;">Volver al inicio</button>
+            </div>
+            
+        </th:block>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        window.Swal = window.Swal.mixin({
+            heightAuto: false
+        });
+    </script>
+    <script th:src="@{/static/js/game.js}"></script>
+    <script th:src="@{/static/js/logout.js}"></script>
+</body>
+</html>

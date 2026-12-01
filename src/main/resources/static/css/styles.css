@@ -1,0 +1,174 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    padding:20px 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background-image: url("../imagenes/fondo_login/portal.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#login-form,#signup-form{
+    background:white;
+    padding:40px;
+    border-radius:15px;
+    width:350px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+#login-form,#signup-form h1{
+    text-align:center;
+    color:#243b55;
+}
+
+input{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#f0f0f0;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border:2px solid #243b55;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#243b55;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#141e30;
+}
+/* ---------- Dificultades ---------- */
+
+.difficulty-options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    text-align:left;
+}
+
+.difficulty-option{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    padding:12px 14px;
+    border:2px solid #ddd;
+    border-left-width:6px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.difficulty-option:hover{
+    background:#f7f7f7;
+}
+
+/* El radio queda oculto pero accesible con teclado */
+.difficulty-option input{
+    position:absolute;
+    opacity:0;
+    width:0;
+    height:0;
+    padding:0;
+}
+
+.difficulty-option:has(input:checked){
+    border-color:#243b55;
+    background:#eef2f7;
+}
+
+.difficulty-option:has(input:focus-visible){
+    outline:2px solid #243b55;
+    outline-offset:2px;
+}
+
+.difficulty-name{
+    font-weight:bold;
+    color:#243b55;
+    font-size:16px;
+}
+
+.difficulty-desc{
+    font-size:13px;
+    color:#666;
+}
+
+.difficulty-option.difficulty-facil{ border-left-color:#2e7d32; }
+.difficulty-option.difficulty-normal{ border-left-color:#f0ad4e; }
+.difficulty-option.difficulty-dificil{ border-left-color:#d9534f; }
+
+.difficulty-badge{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+    font-size:12px;
+    background:#243b55;
+}
+
+.difficulty-badge.difficulty-facil{ background:#2e7d32; }
+.difficulty-badge.difficulty-normal{ background:#e69500; }
+.difficulty-badge.difficulty-dificil{ background:#d9534f; }
+
+.game-in-progress{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:12px;
+    border-radius:10px;
+    background:#eef7ee;
+    color:#333;
+    font-size:14px;
+}
+
+.button-link{
+    display:block;
+    padding:12px;
+    border-radius:8px;
+    background:#2e7d32;
+    color:white;
+    font-size:16px;
+    text-decoration:none;
+    text-align:center;
+    transition:.3s;
+}
+
+.button-link:hover{
+    background:#1b5e20;
+}
+
+/* Patrón de la palabra en modo fácil: "T _ _ _ _" */
+.word-pattern{
+    font-family:"Courier New", monospace;
+    font-size:20px;
+    font-weight:bold;
+    letter-spacing:2px;
+    white-space:pre;
+    color:#243b55;
+    margin-bottom:5px;
+}
