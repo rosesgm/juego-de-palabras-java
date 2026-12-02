@@ -93,7 +93,7 @@
                            th:classappend="${'difficulty-' + #strings.toLowerCase(d.name())}">
                         <input type="radio" name="difficulty"
                                th:value="${d.name()}"
-                               th:checked="${partida != null} ? ${d == partida.difficulty} : ${d.name() == 'NORMAL'}">
+                               th:checked="${partida != null} ? ${d == partida.difficulty} : ${d == defaultDifficulty}">
                         <span class="difficulty-name" th:text="${d.label}">Normal</span>
                         <span class="difficulty-desc" th:text="${d.description}">3 intentos por nivel · con pista</span>
                     </label>

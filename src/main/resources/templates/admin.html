@@ -46,6 +46,34 @@
                 <button type="button" id="btn-save-level" style="margin-top: 10px;">Guardar Nivel</button>
             </form>
 
+            <!-- NUEVO: estadísticas del Singleton GameStatistics -->
+            <div id="game-stats" style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 15px;">
+                <h2 style="font-size: 18px; color: #666; text-align: center; margin: 0 0 4px; font-weight: bold;">Estadísticas de partidas</h2>
+                <p style="font-size: 12px; color: #888; text-align: center; margin: 0 0 10px;">
+                    Desde <span th:text="${#temporals.format(statsSince, 'dd/MM/yyyy HH:mm')}">01/12/2026 23:00</span> (se reinician al reiniciar el servidor)
+                </p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
+                    <thead>
+                        <tr style="background: #243b55; color: white;">
+                            <th style="padding: 6px;">Dificultad</th>
+                            <th style="padding: 6px;">Iniciadas</th>
+                            <th style="padding: 6px;">Ganadas</th>
+                            <th style="padding: 6px;">Perdidas</th>
+                            <th style="padding: 6px;">En curso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${stats}" style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 6px; font-weight: bold;" th:text="${r.difficulty}">Fácil</td>
+                            <td style="padding: 6px;" th:text="${r.started}">0</td>
+                            <td style="padding: 6px; color: #2e7d32;" th:text="${r.won}">0</td>
+                            <td style="padding: 6px; color: #d9534f;" th:text="${r.lost}">0</td>
+                            <td style="padding: 6px;" th:text="${r.inProgress}">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
             <button type="button" onclick="window.location.href='/game'" style="margin-top: 10px; background: #2e7d32;">Volver al Juego</button>
 
             <div style="text-align: center; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 15px;">

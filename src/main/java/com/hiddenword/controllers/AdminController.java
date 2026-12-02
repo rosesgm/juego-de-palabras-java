@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
+import com.hiddenword.game.GameStatistics;
 
 import java.util.Map;
 
@@ -35,7 +36,11 @@ public class AdminController {
             return "redirect:/game";
         }
         model.addAttribute("niveles", levelRepository.getAll());
+        GameStatistics stats = GameStatistics.getInstance();
+        model.addAttribute("stats", stats.getRows());
+        model.addAttribute("statsSince", stats.getSince());
         return "admin";
+       
     }
 
     @PostMapping("/api/level")

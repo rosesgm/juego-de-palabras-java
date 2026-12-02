@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
+import com.hiddenword.game.GameStatistics;
+import com.hiddenword.game.DifficultySettings;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,8 +68,11 @@ public class GameController {
         if (n == 0) {
             model.addAttribute("welcome", true);
             model.addAttribute("difficulties", Difficulty.values());
+            // Singleton: la dificultad marcada por defecto sale de DifficultySettings
+            model.addAttribute("defaultDifficulty", DifficultySettings.getInstance().getDefaultDifficulty());
             model.addAttribute("partida", partida);
             return "game";
+            
         }
 
         // Sin partida iniciada no se puede jugar: primero hay que elegir dificultad
@@ -117,6 +122,7 @@ public class GameController {
 
         int firstLevel = niveles.get(0).getLevelNumber();
         session.setAttribute(GameState.SESSION_KEY, new GameState(difficulty, firstLevel));
+        GameStatistics.getInstance().registerStart(difficulty);
 
         return ResponseEntity.ok(Map.of(
                 "success", true,
@@ -158,6 +164,7 @@ public class GameController {
             body.put("success", true);
             if (next == null) {
                 partida.markFinished();
+                GameStatistics.getInstance().registerWin(partida.getDifficulty());
                 body.put("finished", true);
                 body.put("redirect", "/victory");
             } else {
@@ -166,6 +173,8 @@ public class GameController {
                 body.put("redirect", "/game/" + next);
             }
             session.setAttribute(GameState.SESSION_KEY, partida);
+            
+            
             return ResponseEntity.ok(body);
         }
 
@@ -176,6 +185,7 @@ public class GameController {
         if (partida.isOutOfAttempts()) {
             // Perdió: la partida termina y vuelve a la bienvenida a elegir dificultad
             session.removeAttribute(GameState.SESSION_KEY);
+            GameStatistics.getInstance().registerLoss(partida.getDifficulty());   // NUEVO
             body.put("gameOver", true);
             body.put("message", "Se acabaron los intentos");
             body.put("redirect", "/game");

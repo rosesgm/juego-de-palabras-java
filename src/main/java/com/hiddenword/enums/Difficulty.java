@@ -1,32 +1,29 @@
 package com.hiddenword.enums;
 
+import com.hiddenword.game.DifficultySettings;
+
 /**
  * Dificultades del juego. El jugador elige una al comenzar la partida
  * y queda fija hasta que la partida termina (gana, pierde o cierra sesión).
  *
- * Para ajustar el balance del juego basta con cambiar los valores de aquí.
+ * Las reglas de cada dificultad (intentos, pista, primera letra) están
+ * en el Singleton DifficultySettings.
  */
 public enum Difficulty {
 
     /** 5 intentos por nivel, pista y además se revela la primera letra. */
-    FACIL("Fácil", 5, true, true),
+    FACIL("Fácil"),
 
     /** 3 intentos por nivel y pista (así funcionaba el juego original). */
-    NORMAL("Normal", 3, true, false),
+    NORMAL("Normal"),
 
     /** 2 intentos por nivel y sin pista: solo la imagen. */
-    DIFICIL("Difícil", 2, false, false);
+    DIFICIL("Difícil");
 
     private final String label;
-    private final int attempts;
-    private final boolean showHint;
-    private final boolean revealFirstLetter;
 
-    Difficulty(String label, int attempts, boolean showHint, boolean revealFirstLetter) {
+    Difficulty(String label) {
         this.label = label;
-        this.attempts = attempts;
-        this.showHint = showHint;
-        this.revealFirstLetter = revealFirstLetter;
     }
 
     /** Nombre para mostrar en pantalla. */
@@ -34,19 +31,19 @@ public enum Difficulty {
         return label;
     }
 
-    /** Intentos que tiene el jugador en cada nivel. */
+    /** Intentos por nivel. Se leen del Singleton DifficultySettings. */
     public int getAttempts() {
-        return attempts;
+        return DifficultySettings.getInstance().getAttempts(this);
     }
 
-    /** Si se muestra la pista que configuró el admin. */
+    /** Si se muestra la pista. Se lee del Singleton DifficultySettings. */
     public boolean isShowHint() {
-        return showHint;
+        return DifficultySettings.getInstance().isShowHint(this);
     }
 
-    /** Si se revela la primera letra y el largo de la palabra. */
+    /** Si se revela la primera letra. Se lee del Singleton DifficultySettings. */
     public boolean isRevealFirstLetter() {
-        return revealFirstLetter;
+        return DifficultySettings.getInstance().isRevealFirstLetter(this);
     }
 
     /**
@@ -56,14 +53,14 @@ public enum Difficulty {
      */
     public String getDescription() {
         String hint;
-        if (revealFirstLetter) {
+        if (isRevealFirstLetter()) {
             hint = "pista + primera letra";
-        } else if (showHint) {
+        } else if (isShowHint()) {
             hint = "con pista";
         } else {
             hint = "sin pista";
         }
-        return attempts + " intentos por nivel · " + hint;
+        return getAttempts() + " intentos por nivel · " + hint;
     }
 
     /**
